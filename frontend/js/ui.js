@@ -117,6 +117,8 @@ export function openSheet({ title, content, onClose } = {}) {
 export function toast(message, ms = 2200) {
   let host = document.querySelector('.toast-host');
   if (!host) { host = h('div', { class: 'toast-host', 'aria-live': 'polite' }); document.body.append(host); }
+  // Pesan yang sama tidak ditumpuk saat tombol ditekan berkali-kali.
+  for (const old of [...host.children]) if (old.textContent === message) old.remove();
   const t = h('div', { class: 'toast' }, message);
   host.append(t);
   setTimeout(() => { t.classList.add('closing'); setTimeout(() => t.remove(), 200); }, ms);

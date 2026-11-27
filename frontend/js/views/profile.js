@@ -89,7 +89,11 @@ export function render(root) {
 
     h('section', { class: 'card share-card' },
       button('Bagikan file data', { kind: 'secondary', iconName: 'download', onClick: async () => {
-        if (!dataSize()) { toast('Belum ada data. Kerjakan tes atau angket dulu.'); return; }
+        if (!dataSize()) {
+          // Data yang terkirim sebelum arsip ada tidak tersalin, tapi sudah aman di server.
+          toast(serverStatus() ? 'Semua datamu sudah aman di server. Tidak perlu kirim file.' : 'Belum ada data. Kerjakan tes atau angket dulu.', 3500);
+          return;
+        }
         const r = await shareDataFile();
         if (r === 'downloaded') toast('File tersimpan di folder Download. Kirim lewat WhatsApp.');
       } })),
