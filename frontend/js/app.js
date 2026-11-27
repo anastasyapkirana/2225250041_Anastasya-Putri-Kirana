@@ -89,7 +89,9 @@ async function render() {
     view.replaceChildren(h('div', { class: 'page' }, h('div', { class: 'card empty' },
       h('h2', {}, 'Halaman gagal dimuat'),
       h('p', {}, navigator.onLine ? 'Aplikasi mungkin baru diperbarui. Tekan Muat ulang.' : 'Kamu sedang offline. Buka sekali saat online agar materi tersimpan.'),
-      h('button', { class: 'btn btn-primary', type: 'button', onClick: () => location.reload() }, 'Muat ulang'))));
+      h('button', { class: 'btn btn-primary', type: 'button', onClick: () => location.reload() }, 'Muat ulang'),
+      // Detail kecil untuk pelacakan masalah (kirim screenshot ke pengembang).
+      h('p', { class: 'muted small' }, `Detail: ${String(err?.message || err).slice(0, 160)}`))));
   } finally {
     view.removeAttribute('aria-busy');
     view.focus({ preventScroll: true });
