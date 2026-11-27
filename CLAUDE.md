@@ -13,6 +13,7 @@ Dokumen acuan:
 - UI dan warna: [docs/04-design-system.md](docs/04-design-system.md)
 - Arsitektur: [docs/05-arsitektur-teknis.md](docs/05-arsitektur-teknis.md)
 - Urutan kerja: [docs/06-roadmap.md](docs/06-roadmap.md)
+- Model pembelajaran RMT + Mediator AI DeepSeek: [docs/08-model-rmt.md](docs/08-model-rmt.md)
 
 ## Stack (jangan diganti tanpa persetujuan)
 
@@ -95,6 +96,7 @@ Aturan ini menerjemahkan Cognitive Load Theory menjadi batasan yang bisa dicek. 
 - Identitas cukup `class_code` + `student_no` → di-hash menjadi `anon_id` di klien.
 - Endpoint ekspor dilindungi token dari environment variable `ADMIN_TOKEN`. Jangan commit token.
 - Tanpa analytics atau pelacak pihak ketiga.
+- Mediator AI (DeepSeek) dipanggil hanya dari server. `DEEPSEEK_API_KEY` di `.env`/environment, tidak pernah di JS. Permintaan ke DeepSeek tidak boleh memuat nama, kode siswa, atau anon_id.
 
 ## Definition of Done (per fitur)
 

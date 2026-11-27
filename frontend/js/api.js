@@ -1,11 +1,14 @@
 // Antrean data penelitian (offline-first). Event disimpan di "outbox" lalu
 // dikirim ke server saat online. Jika server tidak ada, app tetap berjalan.
 import * as store from './store.js';
+import { isAiGroup } from './group.js';
 
-export const APP_VERSION = '1.1.0';
+export const APP_VERSION = '1.2.0';
 const OUTBOX_MAX = 3000;
 const BATCH = 200;
 let serverOk = null; // null = belum dicek
+let aiOk = false; // Mediator RMT (DeepSeek) aktif di server?
+let probe = null;
 let syncing = false;
 
 function uuid() {
@@ -103,11 +106,42 @@ async function checkServer() {
   try {
     const res = await fetch('api/health', { cache: 'no-store' });
     serverOk = res.ok && (res.headers.get('content-type') || '').includes('json');
+    aiOk = serverOk ? Boolean((await res.json()).ai) : false;
   } catch {
     serverOk = false;
+    aiOk = false;
   }
   return serverOk;
 }
+
+/** Apakah Mediator RMT bisa dipakai? Butuh kelompok AI + server + DEEPSEEK_API_KEY + online. */
+export async function tutorAvailable() {
+  if (!isAiGroup() || !navigator.onLine) return false;
+  if (serverOk === null) probe ||= checkServer().finally(() => { probe = null; });
+  if (probe) await probe;
+  return Boolean(serverOk && aiOk);
+}
+
+/**
+ * Tanya Mediator RMT. Tidak mengirim identitas siswa.
+ * @returns {Promise<{message: string, function: string|null, function_name: string|null, source: string}>}
+ */
+export async function askTutor(body, path = 'api/tutor') {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 25_000);
+  try {
+    const res = await fetch(path, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal,
+    });
+    if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Kirim percakapan Tanya AI. */
+export const askChat = (body) => askTutor(body, 'api/tutor/chat');
 
 /** Kirim isi outbox. Aman dipanggil berkali-kali. */
 export async function sync() {

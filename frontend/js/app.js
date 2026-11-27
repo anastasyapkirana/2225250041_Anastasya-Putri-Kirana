@@ -5,6 +5,7 @@ import * as store from './store.js';
 import { logEvent, startAutoSync, APP_VERSION } from './api.js';
 import { initPwa, isStandalone } from './pwa.js';
 import { openFormulaSheet } from './components/formula.js';
+import { updateMascot } from './components/mascot.js';
 
 window.__APP_VERSION__ = APP_VERSION;
 
@@ -29,6 +30,7 @@ route('/saved/:mode', () => import('./views/saved.js'), { focus: true });
 route('/riwayat', () => import('./views/history.js'), { tab: 'practice' });
 route('/harian', () => import('./views/daily.js'), { focus: true });
 route('/game/:id', () => import('./views/games.js'), { focus: true });
+route('/tanya', () => import('./views/tanya.js'), { focus: true });
 
 // ------------------------------------------------------------ pengaturan tampilan
 function applySettings() {
@@ -90,6 +92,7 @@ async function render() {
   } finally {
     view.removeAttribute('aria-busy');
     view.focus({ preventScroll: true });
+    if (token === renderToken) updateMascot().catch(() => {});
   }
 }
 

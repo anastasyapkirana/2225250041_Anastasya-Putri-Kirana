@@ -1,16 +1,19 @@
 // Kartu soal latihan: hint 3 level, umpan balik miskonsepsi, cek hitungan,
 // tandai soal, dan sesi latihan (beberapa soal berurutan).
-import { h, html, button, icon, iconButton, numberInput, choiceList, markChoice, feedback, sound, toast } from '../ui.js';
+import { h, html, button, icon, iconButton, numberInput, choiceList, markChoice, feedback, sound, toast, escapeHtml } from '../ui.js';
 import * as store from '../store.js';
-import { logEvent } from '../api.js';
+import { logEvent, tutorAvailable, askTutor } from '../api.js';
 import { checkField, calcCheck } from '../engine/checker.js';
 import { fmt } from '../engine/format.js';
 import { generate, instantiate, questionKey } from '../engine/generator.js';
 import * as content from '../content.js';
+import { go } from '../router.js';
+import { setActiveQuestion } from '../tutor-context.js';
 import { renderVisual } from './viz.js';
 
 let uid = 0;
 const GENERIC_WRONG = 'Periksa lagi langkahmu, atau buka petunjuk 💡.';
+const MAX_ASKS = 3; // per soal: mediasi, bukan pengganti berpikir
 
 /**
  * @param q objek soal dari generator
@@ -61,10 +64,30 @@ export function questionCard(q, opts) {
   const hintBtn = button('Petunjuk', { kind: 'ghost', iconName: 'bulb', cls: 'btn-sm', onClick: showHint });
   const checkBtn = q.check ? button('Cek cara lain', { kind: 'ghost', iconName: 'refresh', cls: 'btn-sm', onClick: showCalcCheck, disabled: true }) : null;
   const revealBtn = button('Lihat pembahasan', { kind: 'ghost', iconName: 'eye', cls: 'btn-sm hidden', onClick: () => finish(false, true) });
-  const tools = h('div', { class: 'q-tools' }, hintBtn, checkBtn, revealBtn);
+  // Mediator RMT (DeepSeek): muncul hanya jika server mengaktifkannya, dan baru setelah siswa mencoba (resiprositas MLE).
+  const askBtn = button('Tanya Pip', { kind: 'ghost', iconName: 'sparkle', cls: 'btn-sm hidden', onClick: () => mediate() });
+  const tools = h('div', { class: 'q-tools' }, hintBtn, checkBtn, askBtn, revealBtn);
+  const mediatorBox = h('div', { class: 'q-mediator', 'aria-live': 'polite' });
+  const reflectWrap = h('div', { class: 'q-reflect' });
+  let ai = null; // { labels, fallback } bila Mediator aktif
+  let asks = 0;
+  Promise.all([tutorAvailable(), content.rmt()])
+    .then(([on, guide]) => {
+      if (!on) return;
+      ai = guide;
+      askBtn.querySelector('span:last-child').textContent = guide.labels.ask;
+      if (attempts > 0 && !finished) askBtn.classList.remove('hidden');
+      if (finished && result?.correct) showReflect();
+    })
+    .catch(() => {});
   const primary = button('Periksa', { kind: 'primary', onClick: onPrimary });
 
-  card.append(head, prompt, fieldWrap, tools, hintBox, fb, extra, h('div', { class: 'q-actions' }, primary));
+  card.append(head, prompt, fieldWrap, tools, hintBox, mediatorBox, fb, extra, reflectWrap, h('div', { class: 'q-actions' }, primary));
+  // Maskot bisa menawarkan "Bahas soal ini" untuk kartu yang sedang tampil.
+  setActiveQuestion(card, () => {
+    const b = tutorBody('mediate');
+    return { tid: q.tid, prompt: b.prompt, fields: b.fields, answers: b.answers, student: b.student };
+  });
 
   function readValue(f) {
     const inp = inputs[f.key];
@@ -124,6 +147,7 @@ export function questionCard(q, opts) {
     const partial = right.length && q.fields.length > 1 ? `<b>${right.join(', ')}</b> sudah benar. ` : '';
     fb.replaceChildren(feedback('wrong', firstMis ? 'Coba periksa lagi' : 'Belum tepat', partial + (firstMis ? firstMis.msg : GENERIC_WRONG)));
     if (firstMis) store.addReview('confused', key, { tid: q.tid, env: q.env, moduleId, misconception: firstMis.id });
+    if (ai && asks < MAX_ASKS) askBtn.classList.remove('hidden');
     if (attempts >= 2) {
       revealBtn.classList.remove('hidden');
       store.addReview('hard', key, { tid: q.tid, env: q.env, moduleId });
@@ -160,6 +184,82 @@ export function questionCard(q, opts) {
     extra.replaceChildren(html('div', 'calc-check', `<span class="hint-level">Cek dengan cara lain</span>${body}`));
   }
 
+  function tutorBody(mode, explanation = null) {
+    const shown = (f, v) => (v == null ? '' : f.type === 'choice' ? f.options[v] ?? '' : String(v));
+    return {
+      mode, prompt: q.prompt,
+      fields: q.fields.map((f) => f.label),
+      answers: q.fields.map((f) => shown(f, f.answer)),
+      student: q.fields.map((f) => shown(f, lastValues[f.key])),
+      hint_level: hintLevel, attempts, explanation,
+    };
+  }
+
+  function mediatorCard(reply) {
+    const tag = reply.function_name ? `<span class="cog-chip">${escapeHtml(reply.function_name)}</span>` : '';
+    const el = html('div', 'mediator-card',
+      `<span class="hint-level">${escapeHtml(ai.labels.mediator)}</span>${tag}<p>${escapeHtml(reply.message)}</p>`);
+    // Lanjutkan tanya-jawab tentang soal ini di halaman Tanya AI.
+    el.append(button(ai.labels.chat_from_question, {
+      kind: 'ghost', cls: 'btn-sm', iconName: 'chevron',
+      onClick: () => {
+        const b = tutorBody('mediate');
+        store.set('tanyaCtx', { tid: q.tid, prompt: b.prompt, fields: b.fields, answers: b.answers, student: b.student });
+        go('/tanya');
+      },
+    }));
+    return el;
+  }
+
+  async function callTutor(mode, explanation, target) {
+    target.replaceChildren(h('p', { class: 'muted mediator-wait' }, ai.labels.thinking));
+    let reply;
+    try {
+      reply = await askTutor(tutorBody(mode, explanation));
+    } catch (err) {
+      reply = err.status === 429 || err.status === 503 ? null : { message: ai.fallback[mode], function_name: null, source: 'fallback' };
+      if (!reply) { target.replaceChildren(feedback('hint', ai.labels.error)); return null; }
+    }
+    target.replaceChildren(mediatorCard(reply));
+    logEvent('tutor', {
+      module_id: moduleId, item_id: q.tid,
+      payload: { mode, source: reply.source, function: reply.function || null, attempts, hint: hintLevel, len: explanation ? explanation.length : 0 },
+    });
+    return reply;
+  }
+
+  async function mediate() {
+    if (!ai || finished || asks >= MAX_ASKS) return;
+    asks++;
+    askBtn.disabled = true;
+    await callTutor('mediate', null, mediatorBox);
+    askBtn.disabled = finished || asks >= MAX_ASKS;
+    if (asks >= MAX_ASKS) askBtn.classList.add('hidden');
+  }
+
+  /** Refleksi RMT setelah benar: siswa menjelaskan cara dan bukti logisnya. */
+  function showReflect() {
+    if (!ai || reflectWrap.childElementCount) return;
+    const id = `q${++uid}-reflect`;
+    const area = h('textarea', { id, class: 'reflect-input', rows: 3, maxlength: 600 });
+    const out = h('div', { 'aria-live': 'polite' });
+    const send = button(ai.labels.reflect_send, {
+      kind: 'ghost', iconName: 'sparkle', cls: 'btn-sm',
+      onClick: async () => {
+        const text = area.value.trim();
+        if (text.length < 5) { out.replaceChildren(feedback('hint', ai.labels.reflect_prompt)); return; }
+        send.disabled = true;
+        const reply = await callTutor('reflect', text, out);
+        send.disabled = Boolean(reply);
+        if (reply) area.readOnly = true;
+      },
+    });
+    reflectWrap.append(h('div', { class: 'reflect-box' },
+      h('label', { for: id, class: 'hint-level' }, ai.labels.reflect_title),
+      h('p', { class: 'muted' }, ai.labels.reflect_prompt),
+      area, send, out));
+  }
+
   let result = null;
   function finish(correct, revealed) {
     finished = true;
@@ -170,6 +270,8 @@ export function questionCard(q, opts) {
     });
     hintBtn.disabled = true;
     revealBtn.classList.add('hidden');
+    askBtn.classList.add('hidden');
+    if (correct) showReflect();
     Object.values(inputs).forEach((inp) => {
       if (inp.input) inp.input.readOnly = true;
       if (inp.buttons) inp.buttons.forEach((b) => { b.disabled = true; });

@@ -5,6 +5,8 @@ import * as content from '../content.js';
 import { canInstall, promptInstall, onInstallChange, isStandalone } from '../pwa.js';
 import { unlockedLevel } from './bank.js';
 import { profileLabel, greeting } from '../engine/anon.js';
+import { isAiGroup } from '../group.js';
+import { tutorAvailable } from '../api.js';
 
 export async function render(root) {
   const man = await content.manifest();
@@ -72,7 +74,17 @@ export async function render(root) {
     tile('#/saved', 'Soal Tersimpan', String(saved), saved ? 'bisa diulang' : 'kosong'),
     tile('#/riwayat', 'Riwayat & Evaluasi', acc, hist.length ? 'benar langsung' : 'belum ada'));
 
-  root.append(...[header, hero, pretestBanner, cont, installBox].filter(Boolean),
+  const askAi = isAiGroup()
+    ? h('a', { href: '#/tanya', class: 'card banner ai-banner' },
+      h('span', { class: 'banner-icon' }, icon('sparkle', { filled: true })),
+      h('div', {}, h('b', {}, 'Tanya Pip'), h('p', { class: 'muted small' }, 'Belajar mandiri, tanya apa saja.')),
+      icon('chevron'))
+    : null;
+
+  // Sembunyikan bila server/AI tidak tersedia (mis. versi satu file HTML atau offline).
+  if (askAi) tutorAvailable().then((on) => { if (!on) askAi.remove(); });
+
+  root.append(...[header, hero, pretestBanner, cont, askAi, installBox].filter(Boolean),
     h('h2', { class: 'section-title' }, 'Ayo berlatih'), tiles);
   return off;
 }

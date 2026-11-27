@@ -37,6 +37,7 @@ Sumber: *Hasil Wawancara Analisis Kebutuhan Aplikasi Pembelajaran Berbasis Websi
 | 9 | Merasa paham hanya dengan melihat contoh (GL.04) | Risiko ilusi pemahaman | FR-05 Contoh memudar, FR-13 Jelaskan dengan kata-katamu | Siswa menyelesaikan soal tanpa contoh dan memilih alasan yang benar |
 | 10 | Ingin kuis/permainan (DS.01) | Motivasi dan latihan retrieval | FR-14 Kuis/Tantangan | Skor kuis dan tingkat penyelesaian |
 | 11 | Tujuan tambahan peneliti: **literasi matematika** | Siswa perlu merumuskan, menerapkan, menafsirkan dalam konteks | FR-11 Pojok Literasi, langkah "Periksa dan tafsirkan" di FR-10 | Skor soal literasi (rubrik di 07-rencana-evaluasi) |
+| 12 | Arahan dosen: model **RMT** + kecerdasan AI | Siswa butuh mediasi yang memancing berpikir, bukan jawaban jadi | FR-31 Mediator RMT, FR-32 Refleksi bukti logis ([08-model-rmt](08-model-rmt.md)) | Log `tutor`: siswa benar setelah mediasi; mutu penjelasan refleksi |
 
 ## 4. Keterbatasan dan Tindak Lanjut
 

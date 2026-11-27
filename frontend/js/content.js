@@ -36,12 +36,13 @@ export async function misconceptions() { return fetchJson((await manifest()).mis
 export async function challenge() { return fetchJson((await manifest()).challenge); }
 export async function tests() { return fetchJson((await manifest()).tests); }
 export async function surveys() { return fetchJson((await manifest()).surveys); }
+export async function rmt() { return fetchJson((await manifest()).rmt); }
 
 /** Muat semua file agar tersimpan di cache service worker (siap offline). */
 export async function preloadAll() {
   const m = await manifest();
   await Promise.allSettled([
     ...m.modules.map((x) => fetchJson(x.file)),
-    templates(), misconceptions(), challenge(), tests(), surveys(),
+    templates(), misconceptions(), challenge(), tests(), surveys(), rmt(),
   ]);
 }

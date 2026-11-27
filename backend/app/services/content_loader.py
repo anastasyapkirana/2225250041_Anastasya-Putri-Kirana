@@ -13,7 +13,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from ..config import CONTENT_DIR
-from ..schemas import Manifest, Misconception, Module, QuestionTemplate, QuizItem, StoryStep
+from ..schemas import Manifest, Misconception, Module, QuestionTemplate, QuizItem, RmtGuide, StoryStep
 from . import solver
 
 BLANK_RE = re.compile(r"\[\[([^\]]+)\]\]")
@@ -170,6 +170,18 @@ def validate_all() -> list[str]:
         misc = misconceptions()
     except (ValidationError, OSError, json.JSONDecodeError) as exc:
         return [f"manifest/templates/misconceptions: {exc}"]
+
+    try:
+        rmt = RmtGuide.model_validate(read_json(man.rmt))
+    except (ValidationError, OSError, json.JSONDecodeError) as exc:
+        errors.append(f"{man.rmt}: {exc}")
+    else:
+        ids = [f.id for f in rmt.functions]
+        if len(ids) != len(set(ids)):
+            errors.append(f"{man.rmt}: id fungsi kognitif ganda")
+        for key, text in rmt.labels.items():
+            if key.endswith("prompt") and len(text.split()) > 12:
+                errors.append(f"{man.rmt}: instruksi '{key}' > 12 kata")
 
     for mid, m in misc.items():
         if not m.near and not m.expr:

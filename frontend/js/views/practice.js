@@ -5,6 +5,8 @@ import { pageHeader } from '../components/layout.js';
 import { dailyStatus } from './daily.js';
 import { GAMES } from './games.js';
 import { unlockedLevel } from './bank.js';
+import { isAiGroup } from '../group.js';
+import { tutorAvailable } from '../api.js';
 
 function hubCard(href, iconName, title, sub, badge = null) {
   return h('a', { href, class: 'card hub-card' },
@@ -19,8 +21,17 @@ export function render(root) {
   const daily = dailyStatus();
   const games = store.get('games', {});
 
+  const askAi = isAiGroup()
+    ? h('a', { href: '#/tanya', class: 'card banner ai-banner' },
+      h('span', { class: 'banner-icon' }, icon('sparkle', { filled: true })),
+      h('div', {}, h('b', {}, 'Tanya Pip'), h('p', { class: 'muted small' }, 'Belajar mandiri bersama Pip.')),
+      icon('chevron'))
+    : null;
+  if (askAi) tutorAvailable().then((on) => { if (!on) askAi.remove(); });
+
   root.append(
     pageHeader('Latihan', 'Pilih cara belajar yang kamu inginkan!'),
+    ...(askAi ? [askAi] : []),
     h('div', { class: 'hub-grid' },
       hubCard('#/bank', 'layers', 'Bank Soal', 'Latihan berdasarkan tingkat kesulitan', `Lv ${unlockedLevel()}`),
       hubCard('#/kuis', 'clock', 'Kuis Cepat', '10 soal dengan batas waktu'),

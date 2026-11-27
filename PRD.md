@@ -192,3 +192,18 @@ Detail di [docs/05-arsitektur-teknis.md](docs/05-arsitektur-teknis.md).
 | FR-30 | **Permainan edukatif** | Tebak Angka Berikutnya, Pemburu Beda, Susun Barisan, Kuis Pilihan Ganda, Benar atau Salah. 8 ronde, skor + combo, tanpa timer | DS.01 "kuis atau permainan" |
 
 Catatan CLT: timer hanya ada di Kuis Cepat dan bisa dimatikan. Permainan tidak memakai timer.
+
+## 14. Perubahan v1.2 (arahan dosen, 27 Nov 2026): Model RMT + AI DeepSeek
+
+Model pembelajaran: **Rigorous Mathematical Thinking** (Kinard & Kozulin, 2008). Ringkasan dan pemetaan ke fitur: [docs/08-model-rmt.md](docs/08-model-rmt.md).
+
+| ID | Fitur | Deskripsi | Bukti |
+|---|---|---|---|
+| FR-31 | **Mediator RMT (AI)** | Setelah siswa salah sekali, tombol "Tanya Mediator" memanggil DeepSeek lewat server. Balasan ≤ 2 kalimat berupa pertanyaan pemandu (MLE: intensionalitas, makna, rasa kompeten), diberi label fungsi kognitif RMT. Tidak pernah menyebut jawaban akhir. Maks. 3 kali per soal | RMT Bab 4–5, DS.01, CLAUDE.md no. 6–7 |
+| FR-32 | **Refleksi bukti logis** | Setelah soal benar: "Jelaskan caramu dan buktinya." Mediator menilai bukti dan memberi satu pertanyaan transendensi | RMT Bab 3 (refleksi), Bab 4 (transendensi), GL.04 |
+| FR-33 | **Tanya AI (belajar mandiri)** | Halaman chat dengan Mediator RMT: tombol saran, minta soal latihan, lanjut bahas soal dari kartu soal ("Lanjut di Tanya AI"). AI bertanya balik, minta bukti logis, tidak memberi jawaban soal yang sedang dikerjakan | RMT Bab 3–5, contoh aplikasi KUPAT |
+| FR-34 | **Dua kelompok belajar** | Saat masuk siswa memilih "Belajar dengan AI" atau "Belajar dengan guru" (bisa diubah di Profil). Kelompok guru: semua fitur AI disembunyikan. Tercatat sebagai class_code `AI`/`GURU`. Kelompok AI juga mendapat maskot kelinci mengambang (tidak tampil di tes, kuis cepat, angket) | Desain eksperimen |
+| FR-35 | **Pip dan Foto catatan** | Asisten AI bernama **Pip** (tanpa emoji). Di Tanya Pip, tombol "Foto catatan" membuka kamera; foto diperkecil di HP (≤ 1280 px, JPEG) lalu dibaca Pip (model `deepseek-flash` mendukung gambar). Pip menyebut apa yang dibaca, bagian yang sudah benar, dan satu langkah yang perlu dicek | Permintaan pengguna |
+| FR-36 | **Langkah demi langkah + pembahasan lengkap** | Tanya Pip menjawab konsep secara lengkap; soal dijabarkan Diketahui → Ditanya → Rumus → Langkah dengan hasil akhir dikosongkan; tombol "Lihat pembahasan lengkap" memberi solusi penuh + kesimpulan + cara cek | Masukan pengguna; worked example (CLT) |
+| NFR-12 | Kuota AI | Maks. 300 pertanyaan AI per hari untuk semua siswa (`TUTOR_DAILY_LIMIT`), 10/menit per perangkat | Biaya |
+| NFR-11 | Keamanan AI | API key hanya di server (`DEEPSEEK_API_KEY`). Tanpa identitas siswa dalam permintaan. Tanpa key / offline / versi satu file: fitur tersembunyi, app tetap jalan | Privasi |

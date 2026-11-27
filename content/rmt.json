@@ -1,0 +1,158 @@
+{
+  "source": "Kinard & Kozulin (2008), Rigorous Mathematical Thinking, Tabel 4.1",
+  "ai_group_suffix": "-AI",
+  "labels": {
+    "ask": "Tanya Pip",
+    "mediator": "Pip",
+    "reflect_title": "Jelaskan caramu",
+    "reflect_prompt": "Jelaskan caramu dan buktinya.",
+    "reflect_send": "Kirim penjelasan",
+    "thinking": "Pip sedang berpikir…",
+    "error": "Pip belum bisa dihubungi. Coba buka petunjuk dulu.",
+    "chat_title": "Tanya Pip",
+    "chat_sub": "Tanya apa saja tentang barisan aritmetika.",
+    "chat_prompt": "Tulis pertanyaanmu di sini.",
+    "chat_send": "Kirim",
+    "chat_new": "Mulai baru",
+    "chat_hello": "Halo, aku Pip! Boleh tanya apa saja tentang barisan aritmetika ^-^",
+    "chat_context": "Soal yang sedang dibahas",
+    "chat_from_question": "Lanjut tanya Pip",
+    "group_ai": "Belajar dengan Pip (AI)",
+    "group_manual": "Belajar bersama guru",
+    "mascot_name": "Pip, asisten belajar",
+    "mascot_say": "Bingung? Yuk, tanya Pip!",
+    "mascot_this": "Bahas soal ini",
+    "photo_btn": "Foto catatan",
+    "photo_note": "Foto bagian soal saja, tanpa wajah atau nama.",
+    "photo_default": "Tolong bantu aku dengan soal di foto ini.",
+    "photo_sent": "[foto catatan]",
+    "photo_remove": "Hapus foto",
+    "photo_error": "Foto gagal dibaca. Coba foto lagi.",
+    "full_btn": "Lihat pembahasan lengkap",
+    "full_request": "Tolong tunjukkan pembahasan lengkapnya."
+  },
+  "fallback": {
+    "mediate": "Bagian mana yang sudah kamu ketahui: a, b, atau n? Tuliskan dulu sebelum menghitung.",
+    "reflect": "Bagus, kamu sudah mencoba menjelaskan. Bukti apa yang menunjukkan jawabanmu benar?",
+    "chat": "Coba ceritakan dulu: bagian mana yang sudah kamu pahami, dan bagian mana yang membuatmu bingung?",
+    "quota": "Kuota Tanya Pip hari ini sudah habis. Coba lagi besok, atau buka petunjuk di soal."
+  },
+  "chips": [
+    "Apa itu barisan aritmetika?",
+    "Bagaimana mencari beda b?",
+    "Kenapa di rumus ada (n − 1)?",
+    "Beri aku satu soal latihan"
+  ],
+  "functions": [
+    {
+      "id": "labeling",
+      "level": 1,
+      "name": "Memberi label dan membayangkan",
+      "def": "Memberi nama sesuatu berdasarkan ciri pentingnya dan membayangkannya."
+    },
+    {
+      "id": "comparing",
+      "level": 1,
+      "name": "Membandingkan",
+      "def": "Mencari persamaan dan perbedaan dua hal atau lebih."
+    },
+    {
+      "id": "systematic_search",
+      "level": 1,
+      "name": "Mencari sistematis",
+      "def": "Mengumpulkan informasi dengan teratur, jelas, dan lengkap."
+    },
+    {
+      "id": "multi_source",
+      "level": 1,
+      "name": "Memakai lebih dari satu informasi",
+      "def": "Memikirkan dua konsep atau lebih sekaligus."
+    },
+    {
+      "id": "encoding",
+      "level": 1,
+      "name": "Mengode dan membaca kode",
+      "def": "Menaruh makna ke simbol atau mengambil makna dari simbol."
+    },
+    {
+      "id": "constancy",
+      "level": 2,
+      "name": "Konservasi konstansi",
+      "def": "Menemukan apa yang tetap sama ketika hal lain berubah."
+    },
+    {
+      "id": "analyzing",
+      "level": 2,
+      "name": "Menganalisis dan memadukan",
+      "def": "Memecah keseluruhan menjadi bagian lalu menyusunnya kembali."
+    },
+    {
+      "id": "generalizing",
+      "level": 2,
+      "name": "Menggeneralisasi",
+      "def": "Menjelaskan pola umum tanpa terikat contoh tertentu."
+    },
+    {
+      "id": "precision",
+      "level": 2,
+      "name": "Bertindak teliti",
+      "def": "Berusaha fokus dan tepat dalam hitungan dan bahasa."
+    },
+    {
+      "id": "prior_knowledge",
+      "level": 3,
+      "name": "Mengaktifkan pengetahuan awal",
+      "def": "Memakai hal yang sudah dipelajari untuk masalah baru."
+    },
+    {
+      "id": "logical_evidence",
+      "level": 3,
+      "name": "Memberi bukti logis",
+      "def": "Memberi alasan yang masuk akal secara matematis."
+    },
+    {
+      "id": "defining_problem",
+      "level": 3,
+      "name": "Merumuskan masalah",
+      "def": "Menentukan dengan tepat apa yang harus dikerjakan."
+    },
+    {
+      "id": "hypothetical",
+      "level": 3,
+      "name": "Berpikir hipotesis",
+      "def": "Membuat dugaan lalu mencari bukti untuk menerima atau menolaknya."
+    },
+    {
+      "id": "functional",
+      "level": 3,
+      "name": "Membentuk hubungan fungsional",
+      "def": "Melihat bagaimana Uₙ berubah ketika n berubah."
+    },
+    {
+      "id": "unit_functional",
+      "level": 3,
+      "name": "Hubungan fungsional satuan",
+      "def": "Melihat perubahan Uₙ setiap n naik 1, yaitu beda b."
+    },
+    {
+      "id": "inductive_deductive",
+      "level": 3,
+      "name": "Berpikir induktif-deduktif",
+      "def": "Dari beberapa contoh menyusun aturan, lalu memakai aturan pada kasus baru."
+    }
+  ],
+  "knowledge_extra": [
+    "Unsur barisan aritmetika: a = U₁ (suku pertama), b = beda = Uₙ − Uₙ₋₁ (sama untuk semua pasangan suku berurutan), n = nomor suku (bilangan asli 1, 2, 3, …), Uₙ = nilai suku ke-n.",
+    "Rumus suku ke-n: Uₙ = a + (n − 1)b. Alasannya: dari U₁ ke Uₙ ada (n − 1) lompatan sebesar b. Bentuk lain yang setara: Uₙ = bn + (a − b).",
+    "Uₙ adalah hubungan fungsional: setiap n naik 1, Uₙ berubah sebesar b (hubungan fungsional satuan). Titik (n, Uₙ) terletak pada satu garis lurus; b adalah kemiringannya.",
+    "Mencari n: n = (Uₙ − a) ÷ b + 1. Hasil (Uₙ − a) ÷ b adalah banyak lompatan. Jika n bukan bilangan asli, bilangan itu bukan suku barisan tersebut.",
+    "Mencari b dari dua suku: b = (Uq − Up) ÷ (q − p). Mencari a: a = Uₙ − (n − 1)b.",
+    "Barisan bukan aritmetika jika selisih suku berurutan tidak tetap, misalnya 1, 2, 4, 8 (dikali 2, ini barisan geometri) atau 1, 4, 9, 16 (bilangan kuadrat). Cara mengecek: hitung semua selisih berurutan.",
+    "b = 0 berarti semua suku sama, misalnya 7, 7, 7. b boleh pecahan atau desimal, misalnya 2; 2,5; 3; 3,5 dengan b = 0,5.",
+    "Cara mengecek jawaban: (1) tulis beberapa suku sampai suku yang dicari; (2) hitung mundur: (Uₙ − a) ÷ b + 1 harus sama dengan n; (3) cek tanda: barisan turun berarti b negatif.",
+    "Urutan hitung pada rumus: kerjakan (n − 1) dulu, lalu kali b, lalu tambah a.",
+    "Soal cerita: tentukan apa yang menjadi suku pertama (keadaan awal), apa yang bertambah tetap (b), dan suku ke berapa yang ditanya (n). Hati-hati jika keadaan awal disebut minggu ke-0 atau hari ke-0: geser nomor sukunya.",
+    "Tafsirkan hasil dalam konteks: satuan (kursi, rupiah, cm), dan apakah masuk akal (tidak negatif untuk banyak benda, n harus bilangan asli).",
+    "Deret aritmetika (jumlah n suku pertama), Sₙ = n/2 × (a + Uₙ), BUKAN fokus Metika. Jika ditanya, jelaskan sangat singkat lalu katakan materi Metika berfokus pada suku ke-n."
+  ]
+}

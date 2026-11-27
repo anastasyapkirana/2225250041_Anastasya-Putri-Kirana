@@ -1,9 +1,10 @@
 import { profileLabel } from '../engine/anon.js';
+import { isAiGroup, withGroup } from '../group.js';
 import { h, button, icon, toast, confirmSheet } from '../ui.js';
 import { go } from '../router.js';
 import * as store from '../store.js';
 import { pageHeader } from '../components/layout.js';
-import { outboxSize, serverStatus, sync, shareDataFile } from '../api.js';
+import { outboxSize, serverStatus, sync, shareDataFile, queueParticipant } from '../api.js';
 import { canInstall, promptInstall, isStandalone, isIos, onInstallChange } from '../pwa.js';
 
 function toggle(label, checked, onChange, hint = '') {
@@ -16,6 +17,17 @@ function toggle(label, checked, onChange, hint = '') {
 function row(iconName, title, sub, href) {
   return h('a', { href, class: 'list-row' }, h('span', { class: 'list-icon' }, icon(iconName)),
     h('span', { class: 'list-text' }, h('b', {}, title), h('small', { class: 'muted' }, sub)), icon('chevron'));
+}
+
+/** Kelompok belajar: dengan AI atau bersama guru. Bisa diubah kapan saja. */
+function groupCard() {
+  return h('section', { class: 'card' }, toggle('Belajar dengan Pip (AI)', isAiGroup(), (on) => {
+    const p = withGroup(store.getProfile(), on ? 'ai' : 'guru');
+    store.setProfile(p);
+    queueParticipant(p);
+    sync();
+    toast(on ? 'Mode belajar dengan Pip aktif' : 'Mode belajar bersama guru aktif');
+  }, 'Matikan jika belajar bersama guru'));
 }
 
 export function render(root) {
@@ -53,6 +65,8 @@ export function render(root) {
     h('section', { class: 'card profile-card' },
       h('span', { class: 'avatar' }, icon('user', { size: 28 })),
       h('div', {}, h('b', {}, profile.guest ? 'Tamu' : profileLabel(profile)), h('p', { class: 'muted small' }, profile.guest ? 'Progres hanya tersimpan di HP ini.' : `ID ${profile.anonId.slice(0, 6)}…`))),
+
+    ...(profile.guest ? [] : [h('h2', { class: 'section-title' }, 'Cara belajar'), groupCard()]),
 
     h('h2', { class: 'section-title' }, 'Pengaturan'),
     h('section', { class: 'card' },

@@ -180,6 +180,7 @@ class Manifest(_Strict):
     challenge: str
     tests: str
     surveys: str
+    rmt: str
 
 
 # ---------- Konten: template soal ----------
@@ -232,6 +233,7 @@ EventType = Literal[
     "challenge_done",
     "test_done",
     "install",
+    "tutor",
 ]
 
 ANON_RE = r"^[a-z0-9]{8,32}$"
@@ -264,3 +266,93 @@ class Survey(_Strict):
     module_id: str | None = Field(default=None, max_length=16)
     answers: dict[str, float]
     client_ts: str = Field(max_length=40)
+
+
+# ---------- Model RMT dan Mediator AI ----------
+
+
+class RmtFunction(_Strict):
+    id: str = Field(pattern=r"^[a-z_]+$")
+    level: Literal[1, 2, 3]
+    name: str
+    def_: str = Field(alias="def")
+
+
+class RmtGuide(_Strict):
+    source: str
+    labels: dict[str, str]
+    fallback: dict[Literal["mediate", "reflect", "chat", "quota"], str]
+    chips: list[str] = Field(min_length=1, max_length=6)
+    ai_group_suffix: str = Field(pattern=r"^-[A-Z0-9]+$")
+    knowledge_extra: list[str] = []
+    functions: list[RmtFunction] = Field(min_length=1)
+
+
+class TutorRequest(_Strict):
+    """Permintaan ke Mediator RMT. Sengaja tanpa identitas siswa."""
+
+    mode: Literal["mediate", "reflect"]
+    prompt: str = Field(min_length=1, max_length=1500)
+    fields: list[str] = Field(default=[], max_length=6)
+    answers: list[str] = Field(default=[], max_length=6)
+    student: list[str] = Field(default=[], max_length=6)
+    hint_level: int = Field(default=0, ge=0, le=3)
+    attempts: int = Field(default=0, ge=0, le=50)
+    explanation: str | None = Field(default=None, max_length=600)
+
+    @field_validator("fields", "answers", "student")
+    @classmethod
+    def _short_items(cls, v: list[str]) -> list[str]:
+        return [str(x)[:80] for x in v]
+
+
+IMAGE_MAX_CHARS = 2_000_000  # ± 1,5 MB gambar setelah base64
+
+
+class ChatMessage(_Strict):
+    role: Literal["user", "assistant"]
+    # Balasan Pip (langkah demi langkah) bisa lebih panjang dari pesan siswa.
+    content: str = Field(min_length=1, max_length=1500)
+
+
+class ChatContext(_Strict):
+    """Soal yang sedang dibahas (opsional). Kunci jawaban dipakai hanya untuk mencegah bocor."""
+
+    prompt: str = Field(min_length=1, max_length=1500)
+    fields: list[str] = Field(default=[], max_length=6)
+    answers: list[str] = Field(default=[], max_length=6)
+    student: list[str] = Field(default=[], max_length=6)
+
+    @field_validator("fields", "answers", "student")
+    @classmethod
+    def _short_items(cls, v: list[str]) -> list[str]:
+        return [str(x)[:80] for x in v]
+
+
+class ChatRequest(_Strict):
+    """Percakapan Tanya AI. Tanpa identitas siswa."""
+
+    messages: list[ChatMessage] = Field(min_length=1, max_length=12)
+    context: ChatContext | None = None
+    # True = siswa menekan "Lihat pembahasan lengkap": boleh sampai jawaban akhir.
+    full: bool = False
+    # Foto catatan (opsional) untuk pesan terakhir. Diperkecil di HP; tidak disimpan di server.
+    image: str | None = Field(
+        default=None, max_length=IMAGE_MAX_CHARS, pattern=r"^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$"
+    )
+
+    @field_validator("messages")
+    @classmethod
+    def _last_from_user(cls, v: list[ChatMessage]) -> list[ChatMessage]:
+        if v[-1].role != "user":
+            raise ValueError("Pesan terakhir harus dari siswa")
+        return v
+
+
+class TutorReply(BaseModel):
+    message: str
+    function: str | None = None
+    function_name: str | None = None
+    # Jenis balasan chat: soal (langkah, langkah terakhir dikosongkan) memunculkan tombol pembahasan lengkap.
+    kind: Literal["konsep", "soal", "lengkap", "lain"] | None = None
+    source: Literal["ai", "fallback"]

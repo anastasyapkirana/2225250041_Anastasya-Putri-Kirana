@@ -11,7 +11,8 @@ from fastapi.staticfiles import StaticFiles
 
 from . import config
 from .db import init_db
-from .routers import admin, content, events
+from .routers import admin, content, events, tutor
+from .services import tutor as tutor_service
 
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 mimetypes.add_type("font/woff2", ".woff2")
@@ -48,12 +49,13 @@ async def security_headers(request: Request, call_next):  # type: ignore[no-unty
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"status": "ok", "version": config.APP_VERSION}
+    return {"status": "ok", "version": config.APP_VERSION, "ai": tutor_service.enabled()}
 
 
 app.include_router(content.router)
 app.include_router(events.router)
 app.include_router(admin.router)
+app.include_router(tutor.router)
 
 app.mount("/content", StaticFiles(directory=config.CONTENT_DIR), name="content")
 app.mount("/", StaticFiles(directory=config.FRONTEND_DIR, html=True), name="frontend")

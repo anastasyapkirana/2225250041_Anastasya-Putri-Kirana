@@ -12,3 +12,6 @@ services:
         value: 3.12.7
       - key: ADMIN_TOKEN
         generateValue: true
+      # Isi manual di dashboard Render (Environment). Tidak disimpan di repo.
+      - key: DEEPSEEK_API_KEY
+        sync: false

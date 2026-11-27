@@ -19,6 +19,7 @@ Aplikasi web progresif (**PWA**) untuk materi **Barisan Aritmetika (pola, beda, 
 | [docs/05-arsitektur-teknis.md](docs/05-arsitektur-teknis.md) | Stack, struktur folder, API, model data, PWA/offline, deployment |
 | [docs/06-roadmap.md](docs/06-roadmap.md) | Tahapan ADDIE, milestone pengembangan, checklist |
 | [docs/07-rencana-evaluasi.md](docs/07-rencana-evaluasi.md) | Uji fitur, validasi ahli, angket beban kognitif, pretest–posttest |
+| [docs/08-model-rmt.md](docs/08-model-rmt.md) | Ringkasan model Rigorous Mathematical Thinking (RMT) dan penerapannya, termasuk Mediator AI DeepSeek |
 
 ## Status
 
@@ -35,6 +36,8 @@ uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
 
 - Buka **http://localhost:8000** di laptop.
 - Di HP (Wi-Fi yang sama): buka **http://IP-LAPTOP:8000** (cek IP dengan `ipconfig`). Mode offline dan tombol "Pasang aplikasi" hanya aktif lewat HTTPS atau localhost, jadi untuk install di HP pakai link hasil deploy.
+- Aktifkan **Mediator RMT (AI DeepSeek)**: salin `.env.example` menjadi `.env`, isi `DEEPSEEK_API_KEY=sk-...`, lalu jalankan ulang server. Cek `http://localhost:8000/api/health` → `"ai": true`. Cara mendapatkan key: [docs/08-model-rmt.md](docs/08-model-rmt.md#b3--cara-mendapatkan-dan-memasang-api-key-deepseek). Versi satu file HTML tidak memakai AI.
+- **Dua kelompok:** saat masuk siswa memilih **Belajar dengan AI** (menu Tanya AI, maskot, Mediator) atau **Belajar dengan guru** (tanpa fitur AI). Bisa diubah di Profil.
 - Aktifkan ekspor data: set env `ADMIN_TOKEN`, lalu `GET /api/admin/export.csv?table=events` dengan header `Authorization: Bearer <token>`.
 
 ## Satu File HTML (tanpa server, tanpa internet)
@@ -51,7 +54,7 @@ python scripts/build_single_html.py   # menghasilkan dist/metika.html (± 350 KB
 ## Deploy (link HTTPS permanen, gratis)
 
 1. Push folder ini ke GitHub.
-2. Buka render.com → **New + → Blueprint** → pilih repo. File [render.yaml](render.yaml) sudah disiapkan (ADMIN_TOKEN dibuat otomatis).
+2. Buka render.com → **New + → Blueprint** → pilih repo. File [render.yaml](render.yaml) sudah disiapkan (ADMIN_TOKEN dibuat otomatis). Saat diminta, isi `DEEPSEEK_API_KEY` dengan key DeepSeek (sama dengan di `.env`).
 3. Setelah selesai, buka `https://metika-xxxx.onrender.com` di Chrome Android → menu ⋮ → **Instal aplikasi**.
 
 > Paket gratis Render menghapus database saat server restart. Ekspor CSV secara rutin selama masa uji coba.

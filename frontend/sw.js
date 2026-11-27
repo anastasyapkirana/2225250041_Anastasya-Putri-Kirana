@@ -1,6 +1,6 @@
 // Service worker Metika — offline-first.
 // NAIKKAN CACHE_VERSION setiap kali aset frontend atau konten berubah.
-const CACHE_VERSION = 'lb-v1.6.1';
+const CACHE_VERSION = 'lb-v1.11.0';
 const SHELL = [
   './',
   'index.html',
@@ -11,17 +11,18 @@ const SHELL = [
   'assets/fonts/nunito.woff2',
   'assets/icons/icon-192.png',
   'assets/icons/favicon.png',
-  'js/app.js', 'js/router.js', 'js/ui.js', 'js/store.js', 'js/api.js', 'js/content.js', 'js/pwa.js',
+  'js/app.js', 'js/group.js', 'js/tutor-context.js', 'js/router.js', 'js/ui.js', 'js/store.js', 'js/api.js', 'js/content.js', 'js/pwa.js',
   'js/engine/expr.js', 'js/engine/format.js', 'js/engine/generator.js', 'js/engine/checker.js', 'js/engine/anon.js',
   'js/components/viz.js', 'js/components/question.js', 'js/components/quiz.js', 'js/components/story.js',
-  'js/components/formula.js', 'js/components/layout.js',
+  'js/components/formula.js', 'js/components/layout.js', 'js/components/mascot.js',
   'js/views/welcome.js', 'js/views/join.js', 'js/views/home.js', 'js/views/modules.js', 'js/views/lesson.js',
   'js/views/practice.js', 'js/views/formula.js', 'js/views/profile.js', 'js/views/challenge.js',
   'js/views/review.js', 'js/views/survey.js', 'js/views/test.js',
-  'js/views/kuis.js', 'js/views/bank.js', 'js/views/saved.js', 'js/views/history.js', 'js/views/daily.js', 'js/views/games.js',
+  'js/views/kuis.js', 'js/views/bank.js', 'js/views/saved.js', 'js/views/history.js', 'js/views/daily.js', 'js/views/games.js', 'js/views/tanya.js',
   'content/manifest.json',
   'content/misconceptions.json',
   'content/surveys.json',
+  'content/rmt.json',
   'content/questions/templates.json',
   'content/questions/challenge.json',
   'content/questions/tests.json',
