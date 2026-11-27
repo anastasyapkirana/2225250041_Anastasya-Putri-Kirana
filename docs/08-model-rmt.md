@@ -113,7 +113,7 @@ Integrasi alat psikologis dan pengalaman belajar termediasi menghasilkan perubah
 
 | Kelompok (dipilih saat masuk, bisa diubah di Profil) | Tercatat sebagai | Yang dilihat siswa |
 |---|---|---|
-| **Belajar dengan AI** | `AI` | Menu **Tanya AI** (Beranda dan Latihan), maskot kelinci mengambang, tombol **Tanya Mediator** di soal, kotak refleksi |
+| **Belajar dengan Pip (AI)** | `AI` | Maskot Pip mengambang (pintu masuk ke Tanya Pip), tombol **Tanya Mediator** di soal, kotak refleksi |
 | **Belajar dengan guru** | `GURU` | Semua fitur AI disembunyikan. Guru mengajar langsung |
 
 - **Tanya AI** ([frontend/js/views/tanya.js](../frontend/js/views/tanya.js)): chat dengan tombol saran ("Kenapa di rumus ada (n − 1)?", "Beri aku satu soal latihan"). AI boleh menjelaskan konsep dengan satu contoh, memberi soal latihan lalu memeriksa jawaban siswa, dan meminta bukti logis. Pembahasan lengkap baru setelah siswa mencoba 2 kali.
