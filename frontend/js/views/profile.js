@@ -4,7 +4,7 @@ import { h, button, icon, toast, confirmSheet } from '../ui.js';
 import { go } from '../router.js';
 import * as store from '../store.js';
 import { pageHeader } from '../components/layout.js';
-import { outboxSize, serverStatus, sync, shareDataFile, queueParticipant } from '../api.js';
+import { outboxSize, dataSize, serverStatus, sync, shareDataFile, queueParticipant } from '../api.js';
 import { canInstall, promptInstall, isStandalone, isIos, onInstallChange } from '../pwa.js';
 
 function toggle(label, checked, onChange, hint = '') {
@@ -89,7 +89,7 @@ export function render(root) {
 
     h('section', { class: 'card share-card' },
       button('Bagikan file data', { kind: 'secondary', iconName: 'download', onClick: async () => {
-        if (!outboxSize()) { toast('Tidak ada data baru.'); return; }
+        if (!dataSize()) { toast('Belum ada data. Kerjakan tes atau angket dulu.'); return; }
         const r = await shareDataFile();
         if (r === 'downloaded') toast('File tersimpan di folder Download. Kirim lewat WhatsApp.');
       } })),
@@ -104,8 +104,10 @@ export function render(root) {
       button('Ganti nama', { kind: 'ghost', onClick: async () => {
         if (!(await confirmSheet('Keluar dan masuk dengan nama lain? Progres di HP ini akan dihapus.', { okLabel: 'Ya, ganti' }))) return;
         const outbox = store.get('outbox', []);
+        const archive = store.get('archive', []);
         store.clearAll();
         store.set('outbox', outbox); // data yang belum terkirim tetap dikirim
+        store.set('archive', archive); // salinan data penelitian tetap ada untuk file data
         go('/welcome');
       } })),
     h('p', { class: 'muted small center' }, `Metika v${window.__APP_VERSION__} · Materi Barisan Aritmetika kelas VIII`));

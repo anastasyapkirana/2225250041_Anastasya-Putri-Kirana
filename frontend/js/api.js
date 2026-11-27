@@ -5,6 +5,7 @@ import { isAiGroup } from './group.js';
 
 export const APP_VERSION = '1.2.0';
 const OUTBOX_MAX = 3000;
+const ARCHIVE_MAX = 3000; // salinan semua data (juga yang sudah terkirim) untuk file data
 const BATCH = 200;
 let serverOk = null; // null = belum dicek
 let aiOk = false; // Mediator RMT (DeepSeek) aktif di server?
@@ -20,16 +21,33 @@ function uuid() {
 const KEEP_TYPES = new Set(['test_done', 'quiz_done', 'module_done', 'challenge_done', 'practice_done']);
 const isCore = (x) => x.kind !== 'event' || KEEP_TYPES.has(x.body?.type);
 
+function capped(list, max) {
+  while (list.length > max) {
+    const i = list.findIndex((x) => !isCore(x));
+    list.splice(i === -1 ? 0 : i, 1);
+  }
+  return list;
+}
+
 function enqueue(kind, body) {
-  store.update('outbox', [], (box) => {
-    box.push({ kind, body });
-    while (box.length > OUTBOX_MAX) {
-      const i = box.findIndex((x) => !isCore(x));
-      box.splice(i === -1 ? 0 : i, 1);
-    }
-    return box;
+  store.update('outbox', [], (box) => capped([...box, { kind, body }], OUTBOX_MAX));
+  // Salinan tetap disimpan setelah terkirim, agar "Bagikan file data" selalu berisi semua data.
+  store.update('archive', [], (arc) => capped([...arc, { kind, body }], ARCHIVE_MAX));
+}
+
+/** Semua data penelitian di HP ini: arsip + antrean (tanpa duplikat). */
+function allItems() {
+  const seen = new Set();
+  const key = (x) => (x.kind === 'participant' ? `p:${x.body?.anon_id}:${x.body?.class_code}` : `${x.kind}:${x.body?.client_id}`);
+  return [...store.get('archive', []), ...store.get('outbox', [])].filter((x) => {
+    const k = key(x);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
   });
 }
+
+export const dataSize = () => allItems().length;
 
 export function logEvent(type, { module_id = null, item_id = null, payload = {} } = {}) {
   const profile = store.getProfile();
@@ -61,14 +79,15 @@ export const outboxSize = () => store.get('outbox', []).length;
 
 /**
  * Bagikan semua data yang belum terkirim sebagai file JSON (untuk versi tanpa server).
- * Antrean tidak dihapus: file boleh dikirim berkali-kali, duplikat dibuang saat digabung.
+ * Berisi semua data di HP ini (juga yang sudah terkirim ke server). File boleh dikirim berkali-kali,
+ * duplikat dibuang saat digabung (scripts/import_data.py).
  */
 export async function shareDataFile() {
   const profile = store.getProfile();
   const data = {
     app: 'metika', format: 1, app_version: APP_VERSION,
     anon_id: profile?.anonId || null, exported_at: new Date().toISOString(),
-    items: store.get('outbox', []),
+    items: allItems(),
   };
   const day = data.exported_at.slice(0, 10);
   const name = `metika-data-${(data.anon_id || 'tamu').slice(0, 6)}-${day}.json`;
