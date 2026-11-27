@@ -23,6 +23,8 @@ def _load_dotenv(path: Path) -> None:
 _load_dotenv(ROOT_DIR / ".env")
 
 APP_VERSION = "1.2.0"
+# Situs yang boleh menampilkan Metika di dalam iframe (mis. "https://huggingface.co"). Kosong = tidak ada.
+FRAME_ANCESTORS = os.environ.get("FRAME_ANCESTORS", "").strip()
 DATABASE_PATH = Path(os.environ.get("DATABASE_PATH", ROOT_DIR / "data" / "app.db"))
 ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
 # Batas permintaan POST per IP per menit (perlindungan sederhana).
@@ -35,6 +37,7 @@ DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-flash")
 # Mode berpikir: jawaban lebih tepat sasaran (± 3 detik). Set 0 agar lebih cepat dan hemat (± 1 detik).
 DEEPSEEK_THINKING = os.environ.get("DEEPSEEK_THINKING", "1") not in ("0", "false", "False", "")
 DEEPSEEK_TIMEOUT = float(os.environ.get("DEEPSEEK_TIMEOUT", "20"))
-TUTOR_RATE_LIMIT_PER_MIN = int(os.environ.get("TUTOR_RATE_LIMIT_PER_MIN", "10"))
+# Satu kelas di Wi-Fi sekolah sering terlihat sebagai satu IP, jadi batas per menit dibuat longgar.
+TUTOR_RATE_LIMIT_PER_MIN = int(os.environ.get("TUTOR_RATE_LIMIT_PER_MIN", "40"))
 # Batas total pertanyaan AI per hari (semua siswa) agar saldo DeepSeek aman. 0 = tanpa batas.
 TUTOR_DAILY_LIMIT = int(os.environ.get("TUTOR_DAILY_LIMIT", "300"))

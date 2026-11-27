@@ -59,6 +59,16 @@ python scripts/build_single_html.py   # menghasilkan dist/metika.html (± 350 KB
 
 > Paket gratis Render menghapus database saat server restart. Ekspor CSV secara rutin selama masa uji coba.
 
+### Alternatif gratis tanpa kartu: Hugging Face Spaces
+
+1. Daftar di huggingface.co → **New → Space**: nama `metika`, SDK **Docker** (Blank), hardware **CPU basic (free)**, **Public**.
+2. Di Space: **Files → Add file → Create a new file**, buat `Dockerfile` dan `README.md` dengan isi dari [deploy/huggingface/](deploy/huggingface/). Space mengambil kode terbaru dari GitHub repo ini saat build.
+3. **Settings → Variables and secrets → New secret**: `DEEPSEEK_API_KEY` = key DeepSeek.
+4. Tunggu status **Running**. Link aplikasi: `https://<username>-metika.hf.space` (bisa di-install dari Chrome HP).
+5. Setiap ada push baru ke GitHub: **Settings → Factory rebuild** agar Space memakai kode terbaru.
+
+> Database Space gratis ada di `/tmp` dan hilang saat Space restart/tidur. Siswa tetap bisa memakai **Bagikan file data**.
+
 ## Pengujian
 
 ```bash

@@ -21,7 +21,7 @@ mimetypes.add_type("text/javascript", ".js")
 CSP = (
     "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
     "script-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; "
-    "base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    "base-uri 'self'; form-action 'self'; frame-ancestors " + (config.FRAME_ANCESTORS or "'none'")
 )
 
 
