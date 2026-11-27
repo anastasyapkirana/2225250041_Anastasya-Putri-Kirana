@@ -3,7 +3,7 @@ import { h, icon } from './ui.js';
 import { route, match, currentPath, go } from './router.js';
 import * as store from './store.js';
 import { logEvent, startAutoSync, APP_VERSION } from './api.js';
-import { initPwa, isStandalone } from './pwa.js';
+import { initPwa, isStandalone, needsReload } from './pwa.js';
 import { openFormulaSheet } from './components/formula.js';
 import { updateMascot } from './components/mascot.js';
 
@@ -60,6 +60,7 @@ let cleanup = null;
 let renderToken = 0;
 
 async function render() {
+  if (needsReload()) { location.reload(); return; } // versi baru: hindari modul campuran
   const path = currentPath();
   const r = match(path);
   if (!r) { go('/'); return; }
@@ -87,7 +88,7 @@ async function render() {
     console.error(err);
     view.replaceChildren(h('div', { class: 'page' }, h('div', { class: 'card empty' },
       h('h2', {}, 'Halaman gagal dimuat'),
-      h('p', {}, navigator.onLine ? 'Coba muat ulang halaman.' : 'Kamu sedang offline. Buka sekali saat online agar materi tersimpan.'),
+      h('p', {}, navigator.onLine ? 'Aplikasi mungkin baru diperbarui. Tekan Muat ulang.' : 'Kamu sedang offline. Buka sekali saat online agar materi tersimpan.'),
       h('button', { class: 'btn btn-primary', type: 'button', onClick: () => location.reload() }, 'Muat ulang'))));
   } finally {
     view.removeAttribute('aria-busy');

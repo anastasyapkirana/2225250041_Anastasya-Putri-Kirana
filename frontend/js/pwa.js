@@ -22,6 +22,10 @@ export async function promptInstall() {
   return outcome === 'accepted';
 }
 
+let updatePending = false;
+/** True bila versi baru aplikasi sudah aktif dan halaman perlu dimuat ulang penuh. */
+export const needsReload = () => updatePending;
+
 export function initPwa() {
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
@@ -31,6 +35,10 @@ export function initPwa() {
   window.addEventListener('appinstalled', () => { deferredPrompt = null; listeners.forEach((fn) => fn()); });
   const secure = location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname);
   if (!('serviceWorker' in navigator) || !secure) return;
+  // Versi baru mengambil alih saat halaman masih memakai kode lama: modul lama dan baru bisa bercampur
+  // ("Halaman gagal dimuat"). Tandai, lalu muat ulang penuh pada perpindahan halaman berikutnya.
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) updatePending = true; });
   navigator.serviceWorker.register('sw.js')
     .then(() => content.preloadAll())
     .catch(() => { /* tidak didukung di lingkungan ini */ });
