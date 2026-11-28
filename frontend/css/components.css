@@ -799,7 +799,7 @@ html[data-font='small'] .btn.btn-primary { font-size: 1.3125rem; } /* 1,3125 × 
 
 /* ======================================================= Maskot mengambang (kelompok AI) */
 .mascot {
-  position: fixed; z-index: 60; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 18px;
+  position: fixed; z-index: 60; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 14px;
   background: none; cursor: grab; touch-action: none; opacity: 0.92;
   box-shadow: var(--shadow-fab); transition: left 180ms ease-out, top 180ms ease-out, opacity 120ms;
 }

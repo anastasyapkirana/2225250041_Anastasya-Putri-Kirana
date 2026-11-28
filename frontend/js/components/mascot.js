@@ -11,7 +11,7 @@ import { activeQuestion } from '../tutor-context.js';
 import { openFormulaSheet } from './formula.js';
 
 const POS_KEY = 'mascotPos';
-const SIZE = 56;
+const SIZE = 44; // sama dengan --tap: batas terkecil yang masih nyaman disentuh
 const EDGE = 8;
 const DRAG_PX = 6;
 // Halaman tanpa maskot: penilaian, angket, dan halaman Tanya AI itu sendiri.
