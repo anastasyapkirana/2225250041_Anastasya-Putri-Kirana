@@ -23,6 +23,8 @@ def _load_dotenv(path: Path) -> None:
 _load_dotenv(ROOT_DIR / ".env")
 
 APP_VERSION = "1.2.0"
+# Vercel mengisi VERCEL=1 saat aplikasi berjalan di sana.
+ON_VERCEL = os.environ.get("VERCEL") == "1"
 # Situs yang boleh menampilkan Metika di dalam iframe (mis. "https://huggingface.co"). Kosong = tidak ada.
 FRAME_ANCESTORS = os.environ.get("FRAME_ANCESTORS", "").strip()
 DATABASE_PATH = Path(os.environ.get("DATABASE_PATH", ROOT_DIR / "data" / "app.db"))

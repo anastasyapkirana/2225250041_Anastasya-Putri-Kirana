@@ -59,7 +59,15 @@ python scripts/build_single_html.py   # menghasilkan dist/metika.html (± 350 KB
 
 > Paket gratis Render menghapus database saat server restart. Ekspor CSV secara rutin selama masa uji coba.
 
-### Alternatif gratis tanpa kartu: Hugging Face Spaces
+### Alternatif gratis tanpa kartu: Vercel
+
+1. Masuk ke vercel.com dengan akun GitHub → **Add New… → Project** → pilih repo ini → **Import**.
+2. Sebelum Deploy, buka **Environment Variables**: tambah `DEEPSEEK_API_KEY` = key DeepSeek. Lalu **Deploy**.
+3. Link aplikasi: `https://<nama-project>.vercel.app` (bisa di-install dari Chrome HP). Setiap push ke GitHub otomatis ter-deploy ulang.
+
+Konfigurasi ada di [vercel.json](vercel.json), [.vercelignore](.vercelignore), dan [api/index.py](api/index.py). Database di Vercel ada di `/tmp` dan bisa hilang kapan saja, jadi data penelitian utama (tes, kuesioner) dikumpulkan di luar aplikasi.
+
+### Hugging Face Spaces (Docker kini perlu akun PRO)
 
 1. Daftar di huggingface.co → **New → Space**: nama `metika`, SDK **Docker** (Blank), hardware **CPU basic (free)**, **Public**.
 2. Di Space: **Files → Add file → Create a new file**, buat `Dockerfile` dan `README.md` dengan isi dari [deploy/huggingface/](deploy/huggingface/). Space mengambil kode terbaru dari GitHub repo ini saat build.

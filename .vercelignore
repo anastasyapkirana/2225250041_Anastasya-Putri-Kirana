@@ -1,0 +1,12 @@
+# Hanya kirim yang dibutuhkan server ke Vercel. index.html di root (pintu versi satu file untuk
+# GitHub Pages) sengaja tidak ikut, agar alamat utama membuka versi server yang punya Pip.
+/*
+!/api
+!/backend
+!/content
+!/frontend
+!/requirements.txt
+!/pyproject.toml
+!/vercel.json
+backend/tests
+frontend/tests

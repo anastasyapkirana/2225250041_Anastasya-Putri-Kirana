@@ -3,6 +3,8 @@ name = "metika"
 version = "1.0.0"
 description = "PWA pembelajaran Barisan Aritmetika berbasis Cognitive Load Theory"
 requires-python = ">=3.11"
+# Dependensi server (sama dengan requirements.txt); dipakai juga oleh Vercel.
+dependencies = ["fastapi==0.162.5", "pydantic==2.14.3"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

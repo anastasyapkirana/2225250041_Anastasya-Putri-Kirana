@@ -12,6 +12,7 @@ from fastapi import APIRouter, HTTPException, Request
 
 from .. import config
 from ..db import connect
+from ..net import client_ip
 from ..schemas import EventBatch, Participant, Survey
 
 router = APIRouter(prefix="/api", tags=["research"])
@@ -20,7 +21,7 @@ _hits: dict[str, deque[float]] = defaultdict(deque)
 
 
 def _rate_limit(request: Request) -> None:
-    ip = request.client.host if request.client else "unknown"
+    ip = client_ip(request)
     now = time.monotonic()
     window = _hits[ip]
     while window and now - window[0] > 60:
