@@ -36,10 +36,21 @@ export function initPwa() {
   const secure = location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname);
   if (!('serviceWorker' in navigator) || !secure) return;
   // Versi baru mengambil alih saat halaman masih memakai kode lama: modul lama dan baru bisa bercampur
-  // ("Halaman gagal dimuat"). Tandai, lalu muat ulang penuh pada perpindahan halaman berikutnya.
+  // ("Halaman gagal dimuat"). Di halaman biasa langsung muat ulang penuh; saat siswa sedang mengerjakan
+  // sesuatu (soal, game, chat = mode fokus) tunggu sampai pindah halaman agar isiannya tidak hilang.
   const hadController = Boolean(navigator.serviceWorker.controller);
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) updatePending = true; });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return;
+    if (document.body.classList.contains('is-focus')) updatePending = true;
+    else location.reload();
+  });
   navigator.serviceWorker.register('sw.js')
-    .then(() => content.preloadAll())
+    .then((reg) => {
+      // Cek versi baru juga saat aplikasi dibuka lagi dari latar belakang (HP jarang menutup tab).
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update().catch(() => {});
+      });
+      return content.preloadAll();
+    })
     .catch(() => { /* tidak didukung di lingkungan ini */ });
 }
