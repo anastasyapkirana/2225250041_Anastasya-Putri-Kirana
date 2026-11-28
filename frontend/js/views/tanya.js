@@ -100,7 +100,7 @@ export async function render(root) {
   const list = h('div', { class: 'chat-list', 'aria-live': 'polite' });
   const ctxBox = h('div', {});
   const chips = h('div', { class: 'chat-chips' });
-  const input = h('textarea', { id: 'chat-input', class: 'chat-input', rows: 2, maxlength: 600, placeholder: L.chat_prompt });
+  const input = h('textarea', { id: 'chat-input', class: 'chat-input', rows: 1, maxlength: 600, placeholder: L.chat_prompt });
   const send = button(L.chat_send, { kind: 'primary', cls: 'btn-sm', onClick: () => submit(input.value) });
   const reset = button(L.chat_new, { kind: 'ghost', cls: 'btn-sm', iconName: 'refresh', onClick: () => { msgs = []; save(); draw(); } });
 
@@ -202,8 +202,8 @@ export async function render(root) {
     h('div', { class: 'chat-compose' },
       h('label', { for: 'chat-input', class: 'sr-only' }, L.chat_prompt),
       photoBox,
-      input,
+      h('div', { class: 'chat-row' }, input, send),
       fileInput,
-      h('div', { class: 'chat-actions' }, reset, h('div', { class: 'chat-actions-right' }, photoBtn, send))));
+      h('div', { class: 'chat-actions' }, photoBtn, reset)));
   list.lastElementChild?.scrollIntoView({ block: 'end' });
 }

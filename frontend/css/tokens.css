@@ -70,4 +70,9 @@
   --tap: 44px;
 }
 
+/* Layar HP: huruf sedikit lebih kecil agar tidak terasa besar. Label tombol (--fs-button) tetap 18px demi kontras. */
+@media (max-width: 480px) {
+  :root { --fs-display: 1.75rem; --fs-h1: 1.375rem; --fs-h2: 1.1875rem; --fs-body: 1rem; }
+}
+
 html[data-font='large'] { font-size: 115%; }
