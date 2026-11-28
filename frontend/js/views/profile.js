@@ -14,6 +14,21 @@ function toggle(label, checked, onChange, hint = '') {
   return h('label', { class: 'setting' }, h('span', { class: 'setting-text' }, h('b', {}, label), hint ? h('small', { class: 'muted' }, hint) : null), input, h('span', { class: 'switch', 'aria-hidden': 'true' }));
 }
 
+/** Ukuran huruf: kecil, normal, atau besar. Tiap pilihan ditulis dengan ukurannya sendiri sebagai contoh. */
+function fontSizeSetting(current, onPick) {
+  const options = [['small', 'Kecil'], ['normal', 'Normal'], ['large', 'Besar']];
+  const group = h('div', { class: 'size-pick', role: 'radiogroup', 'aria-label': 'Ukuran huruf' },
+    ...options.map(([value, label]) => {
+      const input = h('input', { type: 'radio', name: 'font-size', value, class: 'size-input' });
+      input.checked = current === value;
+      input.addEventListener('change', () => onPick(value));
+      return h('label', { class: 'size-option', 'data-size': value }, input, h('span', {}, label));
+    }));
+  return h('div', { class: 'font-setting' },
+    h('span', { class: 'setting-text' }, h('b', {}, 'Ukuran huruf'), h('small', { class: 'muted' }, 'Pilih yang paling nyaman dibaca')),
+    group);
+}
+
 function row(iconName, title, sub, href) {
   return h('a', { href, class: 'list-row' }, h('span', { class: 'list-icon' }, icon(iconName)),
     h('span', { class: 'list-text' }, h('b', {}, title), h('small', { class: 'muted' }, sub)), icon('chevron'));
@@ -70,7 +85,7 @@ export function render(root) {
 
     h('h2', { class: 'section-title' }, 'Pengaturan'),
     h('section', { class: 'card' },
-      toggle('Huruf besar', settings.fontScale === 'large', (on) => saveSetting({ fontScale: on ? 'large' : 'normal' }), 'Teks lebih mudah dibaca'),
+      fontSizeSetting(settings.fontScale, (fontScale) => saveSetting({ fontScale })),
       toggle('Suara benar/salah', settings.sound, (on) => saveSetting({ sound: on }), 'Bunyi pendek saat memeriksa jawaban')),
 
     h('h2', { class: 'section-title' }, 'Pasang di HP'),

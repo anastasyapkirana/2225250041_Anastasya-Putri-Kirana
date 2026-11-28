@@ -17,6 +17,7 @@
 .btn-block { width: 100%; }
 /* Teks navy di atas cobalt-500 = 3.8:1 → wajib teks besar tebal (≥ 18,66 px). */
 .btn.btn-primary { font-size: 1.1875rem; }
+html[data-font='small'] .btn.btn-primary { font-size: 1.3125rem; } /* 1,3125 × 14,4px = 18,9px */
 .btn-square { width: 52px; padding: 0; flex: none; }
 .icon { display: inline-flex; line-height: 0; }
 
@@ -389,6 +390,19 @@
 .switch-input:checked + .switch { background: var(--cobalt-700); }
 .switch-input:checked + .switch::after { transform: translateX(22px); }
 .switch-input:focus-visible + .switch { outline: 3px solid var(--cobalt-700); outline-offset: 2px; }
+
+/* Pilihan ukuran huruf (Kecil · Normal · Besar) */
+.font-setting { display: grid; gap: 8px; padding: 6px 0 10px; }
+.size-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--cobalt-100); border-radius: var(--radius-pill); }
+.size-option {
+  position: relative; display: flex; align-items: center; justify-content: center; min-height: var(--tap);
+  border-radius: var(--radius-pill); font-weight: 700; color: var(--cobalt-800); cursor: pointer;
+}
+.size-option[data-size='small'] { font-size: 0.875rem; }
+.size-option[data-size='large'] { font-size: 1.15rem; }
+.size-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.size-option:has(.size-input:checked) { background: var(--surface); color: var(--navy-900); font-weight: 800; box-shadow: var(--shadow-card); }
+.size-option:has(.size-input:focus-visible) { outline: 3px solid var(--cobalt-700); outline-offset: 2px; }
 .list { padding: 6px 8px; gap: 0; }
 .list-row { display: flex; align-items: center; gap: 12px; padding: 12px 8px; min-height: 60px; text-decoration: none; color: inherit; border-radius: var(--radius-md); }
 .list-row + .list-row { border-top: 2px solid var(--ice-100); }
@@ -774,8 +788,8 @@
   padding: 9px 12px; min-height: var(--tap); max-height: 140px; field-sizing: content;
 }
 .chat-input:focus { border-color: var(--cobalt-500); outline: none; box-shadow: 0 0 0 4px var(--cobalt-100); }
-/* Label di atas cobalt tetap ≥ 18px tebal agar kontras cukup; hanya bantalannya yang dirampingkan. */
-.chat-row .btn { flex: none; min-height: var(--tap); padding: 8px 18px; font-size: var(--fs-button); }
+/* Ukuran huruf Kirim ikut .btn.btn-primary (≥ 18,66px tebal demi kontras); hanya bantalannya yang dirampingkan. */
+.chat-row .btn { flex: none; min-height: var(--tap); padding: 8px 18px; }
 .chat-actions { display: flex; justify-content: space-between; gap: 8px; }
 .chat-actions .btn { min-height: var(--tap); padding: 6px 10px; font-size: 0.9375rem; white-space: nowrap; }
 .class-row { display: flex; gap: 8px; align-items: center; }

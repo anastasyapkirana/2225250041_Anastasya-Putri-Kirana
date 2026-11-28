@@ -76,3 +76,5 @@
 }
 
 html[data-font='large'] { font-size: 115%; }
+/* Huruf kecil: semua teks 90%, tapi label tombol tetap 18px (1,25 × 14,4px) agar kontras di atas cobalt cukup. */
+html[data-font='small'] { font-size: 90%; --fs-button: 1.25rem; }
