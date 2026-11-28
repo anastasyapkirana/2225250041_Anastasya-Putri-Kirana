@@ -45,6 +45,23 @@ function gameMusic(src) {
   let loading = null;
   let wanted = false;
   let dead = false;
+
+  // HP hanya mengizinkan suara yang dimulai tepat saat layar disentuh. Musik sering baru selesai diunduh
+  // setelah "Main!" ditekan, sehingga play() ditolak. Jika ditolak, coba lagi pada sentuhan berikutnya.
+  const retry = () => { disarm(); start(); };
+  function arm() {
+    document.addEventListener('pointerdown', retry, true);
+    document.addEventListener('keydown', retry, true);
+  }
+  function disarm() {
+    document.removeEventListener('pointerdown', retry, true);
+    document.removeEventListener('keydown', retry, true);
+  }
+  function start() {
+    if (!audio || dead || !wanted || !musicOn()) return;
+    audio.play().catch(() => { if (!dead) arm(); });
+  }
+
   function load() {
     loading = loading || fetch(src)
       .then((r) => { if (!r.ok) throw new Error('musik tidak ada'); return r.blob(); })
@@ -53,7 +70,7 @@ function gameMusic(src) {
         audio = new Audio(URL.createObjectURL(blob));
         audio.loop = true;
         audio.volume = 0.35;
-        if (wanted && musicOn()) audio.play().catch(() => {});
+        start();
         return audio;
       })
       .catch(() => { loading = null; return null; });
@@ -62,7 +79,7 @@ function gameMusic(src) {
   const onVisibility = () => {
     if (!audio) return;
     if (document.hidden) audio.pause();
-    else if (wanted && musicOn()) audio.play().catch(() => {});
+    else start();
   };
   document.addEventListener('visibilitychange', onVisibility);
   if (musicOn()) load();
@@ -70,13 +87,14 @@ function gameMusic(src) {
     play() {
       wanted = true;
       if (!musicOn()) return;
-      if (audio) audio.play().catch(() => {});
+      if (audio) start();
       else load();
     },
-    pause() { wanted = false; if (audio) audio.pause(); },
-    refresh() { if (musicOn()) { if (wanted) this.play(); } else if (audio) audio.pause(); },
+    pause() { wanted = false; disarm(); if (audio) audio.pause(); },
+    refresh() { if (musicOn()) { if (wanted) this.play(); } else { disarm(); if (audio) audio.pause(); } },
     stop() {
       dead = true; wanted = false;
+      disarm();
       document.removeEventListener('visibilitychange', onVisibility);
       if (audio) { audio.pause(); URL.revokeObjectURL(audio.src); audio = null; }
     },

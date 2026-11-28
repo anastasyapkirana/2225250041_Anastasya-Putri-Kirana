@@ -67,6 +67,7 @@ export function render(root) {
   drawInstall();
   const off = onInstallChange(drawInstall);
 
+  const versionLine = h('p', { class: 'muted small center' }, `Metika v${window.__APP_VERSION__} · Materi Barisan Aritmetika kelas VIII`);
   const syncText = h('small', { class: 'muted' });
   const drawSync = () => {
     const n = outboxSize();
@@ -129,6 +130,15 @@ export function render(root) {
         store.set('archive', archive); // salinan data penelitian tetap ada untuk file data
         go('/welcome');
       } })),
-    h('p', { class: 'muted small center' }, `Metika v${window.__APP_VERSION__} · Materi Barisan Aritmetika kelas VIII`));
+    versionLine);
+  // Kode pembaruan = nama cache service worker (berubah tiap rilis), untuk memastikan HP sudah versi terbaru.
+  if ('caches' in window) {
+    caches.keys()
+      .then((keys) => {
+        const build = keys.find((k) => k.startsWith('lb-'));
+        if (build) versionLine.textContent = `Metika v${window.__APP_VERSION__} (${build.replace('lb-v', '')}) · Materi Barisan Aritmetika kelas VIII`;
+      })
+      .catch(() => {});
+  }
   return off;
 }
