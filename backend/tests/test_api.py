@@ -75,3 +75,13 @@ def test_admin_export_requires_token(client):
     ok = client.get("/api/admin/export.csv?table=events", headers={"Authorization": "Bearer rahasia"})
     assert ok.status_code == 200
     assert "ev-00000009" in ok.text
+
+
+def test_csp_allows_blob_audio_for_game_music():
+    """Musik permainan diputar dari blob: — CSP harus mengizinkannya, kalau tidak musik diam."""
+    from fastapi.testclient import TestClient
+
+    from backend.app.main import app
+
+    csp = TestClient(app).get("/api/health").headers["content-security-policy"]
+    assert "media-src 'self' blob:" in csp
