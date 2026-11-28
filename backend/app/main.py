@@ -7,12 +7,12 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.staticfiles import StaticFiles
 
 from . import config
 from .db import init_db
 from .routers import admin, content, events, tutor
 from .services import tutor as tutor_service
+from .static import ContentStaticFiles
 
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 mimetypes.add_type("font/woff2", ".woff2")
@@ -58,5 +58,5 @@ app.include_router(events.router)
 app.include_router(admin.router)
 app.include_router(tutor.router)
 
-app.mount("/content", StaticFiles(directory=config.CONTENT_DIR), name="content")
-app.mount("/", StaticFiles(directory=config.FRONTEND_DIR, html=True), name="frontend")
+app.mount("/content", ContentStaticFiles(directory=config.CONTENT_DIR), name="content")
+app.mount("/", ContentStaticFiles(directory=config.FRONTEND_DIR, html=True), name="frontend")

@@ -1,6 +1,6 @@
 // Service worker Metika — offline-first.
 // NAIKKAN CACHE_VERSION setiap kali aset frontend atau konten berubah.
-const CACHE_VERSION = 'lb-v1.11.11';
+const CACHE_VERSION = 'lb-v1.11.12';
 const SHELL = [
   './',
   'index.html',
