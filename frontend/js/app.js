@@ -65,7 +65,7 @@ async function render() {
   const r = match(path);
   if (!r) { go('/'); return; }
   const profile = store.getProfile();
-  if (!profile && !r.guest) { go('/welcome'); return; }
+  if (!profile && !r.guest) { go('/join'); return; }
 
   const token = ++renderToken;
   if (typeof cleanup === 'function') cleanup();

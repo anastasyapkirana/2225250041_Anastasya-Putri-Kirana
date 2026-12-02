@@ -6,11 +6,11 @@ import { withGroup } from '../group.js';
 import { queueParticipant, logEvent, sync } from '../api.js';
 
 export function render(root) {
-  const code = h('input', { id: 'student-name', class: 'text-input', autocomplete: 'off', maxlength: '40', placeholder: 'contoh: Tasya Kirana', autocapitalize: 'words' });
+  const code = h('input', { id: 'student-name', class: 'text-input', autocomplete: 'off', maxlength: '40', placeholder: '(nama panjang)', autocapitalize: 'words' });
   const no = h('input', { id: 'student-no', class: 'text-input', inputmode: 'numeric', autocomplete: 'off', maxlength: '3', placeholder: 'contoh: 10' });
   const GROUPS = ['ai', 'guru'];
   let group = null;
-  const { list: groupList, buttons: groupBtns } = choiceList(['Belajar dengan Pip (AI)', 'Belajar dengan guru'], {
+  const { list: groupList, buttons: groupBtns } = choiceList(['Belajar dengan Pip (AI)', 'Belajar tanpa AI (Pip)'], {
     name: 'Cara belajar',
     onPick: (i) => {
       group = GROUPS[i];
@@ -48,7 +48,7 @@ export function render(root) {
   code,
   h('label', { for: 'student-no', class: 'field-label' }, 'Nomor absen'),
   no,
-  h('p', { class: 'field-label', id: 'group-label' }, 'Cara belajar (tanya gurumu)'),
+  h('p', { class: 'field-label', id: 'group-label' }, 'Cara belajar'),
   groupList,
   fb,
   button('Masuk', { type: 'submit' }),

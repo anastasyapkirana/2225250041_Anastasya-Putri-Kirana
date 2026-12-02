@@ -34,15 +34,15 @@ function row(iconName, title, sub, href) {
     h('span', { class: 'list-text' }, h('b', {}, title), h('small', { class: 'muted' }, sub)), icon('chevron'));
 }
 
-/** Kelompok belajar: dengan AI atau bersama guru. Bisa diubah kapan saja. */
+/** Kelompok belajar: dengan AI (Pip) atau tanpa AI. Bisa diubah kapan saja. */
 function groupCard() {
   return h('section', { class: 'card' }, toggle('Belajar dengan Pip (AI)', isAiGroup(), (on) => {
     const p = withGroup(store.getProfile(), on ? 'ai' : 'guru');
     store.setProfile(p);
     queueParticipant(p);
     sync();
-    toast(on ? 'Mode belajar dengan Pip aktif' : 'Mode belajar bersama guru aktif');
-  }, 'Matikan jika belajar bersama guru'));
+    toast(on ? 'Mode belajar dengan Pip aktif' : 'Mode belajar tanpa AI aktif');
+  }, 'Matikan untuk belajar tanpa AI'));
 }
 
 export function render(root) {
@@ -128,7 +128,7 @@ export function render(root) {
         store.clearAll();
         store.set('outbox', outbox); // data yang belum terkirim tetap dikirim
         store.set('archive', archive); // salinan data penelitian tetap ada untuk file data
-        go('/welcome');
+        go('/join');
       } })),
     versionLine);
   // Kode pembaruan = nama cache service worker (berubah tiap rilis), untuk memastikan HP sudah versi terbaru.

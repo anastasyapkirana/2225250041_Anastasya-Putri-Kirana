@@ -255,7 +255,6 @@ html[data-font='small'] .btn.btn-primary { font-size: 1.3125rem; } /* 1,3125 × 
   text-decoration: none; transition: transform 120ms ease;
 }
 .tile:active { transform: scale(0.97); }
-.tile-star { position: absolute; top: 14px; right: 14px; line-height: 0; color: var(--cobalt-500); }
 .tile-title { font-weight: 800; font-size: 1.1rem; line-height: 1.2; padding-right: 28px; overflow-wrap: anywhere; }
 .tile-count { font-size: 2rem; font-weight: 900; line-height: 1.15; margin-top: 4px; }
 .tile-sub {

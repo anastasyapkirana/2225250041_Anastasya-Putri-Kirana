@@ -62,7 +62,6 @@ export async function render(root) {
   const hist = store.getHistory();
   const acc = hist.length ? `${Math.round((hist.filter((x) => x.firstTry).length / hist.length) * 100)}%` : '–';
   const tile = (href, title, count, sub) => h('a', { href, class: 'tile' },
-    h('span', { class: 'tile-star' }, icon('sparkle', { filled: true, size: 22 })),
     h('span', { class: 'tile-title' }, title),
     h('span', { class: 'tile-count' }, count),
     h('span', { class: 'tile-sub' }, sub));
