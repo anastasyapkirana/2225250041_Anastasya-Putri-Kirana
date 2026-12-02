@@ -48,7 +48,6 @@ function groupCard() {
 export function render(root) {
   const profile = store.getProfile();
   const settings = store.getSettings();
-  const tests = store.get('tests', {});
   const surveysDone = store.get('surveysDone', {});
 
   const saveSetting = (patch) => {
@@ -92,10 +91,8 @@ export function render(root) {
     h('h2', { class: 'section-title' }, 'Pasang di HP'),
     h('section', { class: 'card' }, installBox),
 
-    h('h2', { class: 'section-title' }, 'Tes dan angket'),
+    h('h2', { class: 'section-title' }, 'Angket'),
     h('section', { class: 'card list' },
-      row('clipboard', 'Tes Awal', tests.pre ? `Selesai · skor ${tests.pre.score}/${tests.pre.total}` : '10 soal, sebelum belajar', '#/test/pre'),
-      row('clipboard', 'Tes Akhir', tests.post ? `Selesai · skor ${tests.post.score}/${tests.post.total}` : '10 soal, setelah semua modul', '#/test/post'),
       row('check', 'Angket Beban Kognitif', surveysDone.cl_questionnaire ? 'Sudah diisi · terima kasih' : '10 pernyataan, ± 3 menit', '#/survey/cl_questionnaire'),
       row('check', 'Angket Kepraktisan', surveysDone.practicality ? 'Sudah diisi · terima kasih' : '7 pernyataan, ± 2 menit', '#/survey/practicality')),
 

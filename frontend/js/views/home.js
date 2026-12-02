@@ -35,14 +35,6 @@ export async function render(root) {
       h('div', {}, h('p', { class: 'eyebrow' }, 'Semua modul selesai! 🎉'), h('h2', {}, 'Coba Tantangan B/S'), h('p', { class: 'muted' }, 'Uji pemahamanmu dengan cepat.')),
       h('span', { class: 'play' }, icon('chevron')));
 
-  const tests = store.get('tests', {});
-  const pretestBanner = !profile.guest && !tests.pre && !store.get('pretestDismissed', false)
-    ? h('div', { class: 'card banner' },
-      h('div', {}, h('b', {}, 'Tes Awal'), h('p', { class: 'muted small' }, '10 soal singkat sebelum belajar.')),
-      h('div', { class: 'banner-actions' },
-        button('Mulai', { kind: 'secondary', cls: 'btn-sm', onClick: () => go('/test/pre') }),
-        iconButton('x', 'Nanti saja', () => { store.set('pretestDismissed', true); pretestBanner.remove(); })))
-    : null;
 
   const installBox = h('div', {});
   function renderInstall() {
@@ -71,7 +63,7 @@ export async function render(root) {
     tile('#/saved', 'Soal Tersimpan', String(saved), saved ? 'bisa diulang' : 'kosong'),
     tile('#/riwayat', 'Riwayat & Evaluasi', acc, hist.length ? 'benar langsung' : 'belum ada'));
 
-  root.append(...[header, hero, pretestBanner, cont, installBox].filter(Boolean),
+  root.append(...[header, hero, cont, installBox].filter(Boolean),
     h('h2', { class: 'section-title' }, 'Ayo berlatih'), tiles);
   return off;
 }
