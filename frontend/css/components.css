@@ -796,6 +796,12 @@ html[data-font='small'] .btn.btn-primary { font-size: 1.3125rem; } /* 1,3125 × 
 .mediator-card .btn { justify-self: start; }
 @media (prefers-reduced-motion: reduce) { .chip-btn:active { transform: none; } }
 
+/* Tanya Pip di atas halaman soal (soal di bawahnya tetap utuh). */
+.tanya-layer { position: fixed; inset: 0; z-index: 30; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); }
+.tanya-layer > .page { max-width: var(--content-max); margin: 0 auto; padding-bottom: env(safe-area-inset-bottom); animation: none; }
+body.has-layer { overflow: hidden; }
+body.has-layer .mascot, body.has-layer .mascot-pop { display: none; }
+
 /* ======================================================= Maskot mengambang (kelompok AI) */
 .mascot {
   position: fixed; z-index: 60; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 14px;

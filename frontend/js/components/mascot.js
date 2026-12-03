@@ -80,8 +80,9 @@ function openPop() {
   pop = h('div', { class: 'mascot-pop', role: 'dialog', 'aria-label': L.mascot_name },
     h('p', { class: 'mascot-say' }, L.mascot_say),
     h('div', { class: 'mascot-actions' },
-      action('sparkle', L.chat_title, () => go('/tanya')),
-      q ? action('pencil', L.mascot_this, () => { store.set('tanyaCtx', { ...q, fresh: true }); go('/tanya'); }) : null,
+      // Di halaman soal, Tanya Pip dibuka di atas soal agar kembali ke soal yang sama.
+      action('sparkle', L.chat_title, () => (q ? import('../views/tanya.js').then((m) => m.openTanya()) : go('/tanya'))),
+      q ? action('pencil', L.mascot_this, () => import('../views/tanya.js').then((m) => m.openTanya({ ...q, fresh: true }))) : null,
       action('formula', 'Kartu Rumus', () => openFormulaSheet(currentPath()))));
   document.body.append(pop);
   // Letakkan gelembung di sisi dalam maskot.

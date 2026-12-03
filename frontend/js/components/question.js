@@ -7,7 +7,6 @@ import { checkField, calcCheck } from '../engine/checker.js';
 import { fmt } from '../engine/format.js';
 import { generate, instantiate, questionKey } from '../engine/generator.js';
 import * as content from '../content.js';
-import { go } from '../router.js';
 import { setActiveQuestion } from '../tutor-context.js';
 import { renderVisual } from './viz.js';
 
@@ -209,7 +208,7 @@ export function questionCard(q, opts) {
           tid: q.tid, prompt: b.prompt, fields: b.fields, answers: b.answers, student: b.student,
           fresh: true, reply: { content: reply.message, fn: reply.function_name || null },
         });
-        go('/tanya');
+        import('../views/tanya.js').then((m) => m.openTanya());
       },
     }));
     return el;

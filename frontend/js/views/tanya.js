@@ -65,16 +65,46 @@ export function draftQuestion(ctx, L) {
   return pairs.length ? L.chat_draft_answer.replace('{answers}', pairs.join(', ')) : L.chat_draft;
 }
 
+/**
+ * Buka Tanya Pip sebagai lapisan di atas halaman soal. Soal di bawahnya tidak dibuat ulang,
+ * jadi tombol X (atau tombol kembali HP) langsung kembali ke soal yang sama.
+ */
+export function openTanya(ctx = null) {
+  if (ctx) store.set(CTX_KEY, ctx);
+  const root = h('div', { class: 'page' });
+  const layer = h('div', { class: 'tanya-layer', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tanya Pip' }, root);
+  const scrollY = window.scrollY;
+  const back = document.activeElement;
+  let closed = false;
+  function close() {
+    if (closed) return;
+    closed = true;
+    window.removeEventListener('popstate', close);
+    window.removeEventListener('hashchange', close);
+    layer.remove();
+    document.body.classList.remove('has-layer');
+    window.scrollTo(0, scrollY);
+    back?.focus?.({ preventScroll: true });
+  }
+  document.body.classList.add('has-layer');
+  document.body.append(layer);
+  // Satu langkah riwayat agar tombol kembali HP menutup lapisan, bukan meninggalkan soal.
+  history.pushState({ tanyaLayer: true }, '');
+  window.addEventListener('popstate', close);
+  window.addEventListener('hashchange', close);
+  render(root, {}, { onClose: () => (history.state?.tanyaLayer ? history.back() : close()) }).catch(close);
+}
+
 /** Simpan soal yang sedang dikerjakan agar bisa dibahas di Tanya AI. */
 export function setChatContext(ctx) {
   store.set(CTX_KEY, ctx);
 }
 
-export async function render(root) {
+export async function render(root, params = {}, { onClose = null } = {}) {
   const guide = await content.rmt();
   const L = guide.labels;
   root.classList.add('tanya');
-  root.append(focusHeader({ title: L.chat_title, back: '/practice' }));
+  root.append(focusHeader({ title: L.chat_title, back: '/practice', onClose }));
 
   if (!isAiGroup()) {
     root.append(h('div', { class: 'card empty' }, h('p', {}, `Fitur ini untuk kelompok "${L.group_ai}".`)));
