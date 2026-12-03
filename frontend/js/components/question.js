@@ -204,7 +204,11 @@ export function questionCard(q, opts) {
       kind: 'ghost', cls: 'btn-sm', iconName: 'chevron',
       onClick: () => {
         const b = tutorBody('mediate');
-        store.set('tanyaCtx', { tid: q.tid, prompt: b.prompt, fields: b.fields, answers: b.answers, student: b.student });
+        // fresh: mulai obrolan baru tentang soal ini, membawa balasan Pip barusan.
+        store.set('tanyaCtx', {
+          tid: q.tid, prompt: b.prompt, fields: b.fields, answers: b.answers, student: b.student,
+          fresh: true, reply: { content: reply.message, fn: reply.function_name || null },
+        });
         go('/tanya');
       },
     }));

@@ -21,5 +21,5 @@ export async function render(root) {
         h('span', { class: 'chev' }, icon('chevron'))));
   }));
 
-  root.append(pageHeader('Peta Belajar', '6 modul pendek. Ikuti urutannya, ya.'), list);
+  root.append(pageHeader('Peta Belajar', '6 modul ini singkat kok! Ikutin urutannya ya~'), list);
 }

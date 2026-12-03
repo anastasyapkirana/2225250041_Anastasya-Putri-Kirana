@@ -45,6 +45,26 @@ export function formatReply(text) {
   }).join('');
 }
 
+const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉' };
+
+/** Label kolom (boleh berisi <sub>) menjadi teks biasa: "U<sub>5</sub> =" → "U₅". */
+export function plainLabel(label) {
+  return String(label || '')
+    .replace(/<sub>(\d+)<\/sub>/g, (_, d) => d.replace(/\d/g, (c) => SUB[c]))
+    .replace(/<[^>]*>/g, '')
+    .replace(/\s*=\s*$/, '')
+    .trim();
+}
+
+/** Pertanyaan awal yang langsung terketik saat datang dari soal. */
+export function draftQuestion(ctx, L) {
+  const pairs = (ctx?.fields || [])
+    .map((f, i) => [plainLabel(f), String(ctx.student?.[i] ?? '').trim()])
+    .filter(([, v]) => v !== '')
+    .map(([f, v]) => (f ? `${f} = ${v}` : v));
+  return pairs.length ? L.chat_draft_answer.replace('{answers}', pairs.join(', ')) : L.chat_draft;
+}
+
 /** Simpan soal yang sedang dikerjakan agar bisa dibahas di Tanya AI. */
 export function setChatContext(ctx) {
   store.set(CTX_KEY, ctx);
@@ -67,6 +87,16 @@ export async function render(root) {
 
   let ctx = store.get(CTX_KEY, null);
   let msgs = store.get(KEY, []);
+  let draft = '';
+  // Datang dari soal: obrolan baru tentang soal itu, pertanyaan sudah terketik.
+  if (ctx?.fresh) {
+    msgs = ctx.reply?.content ? [{ role: 'assistant', content: ctx.reply.content, fn: ctx.reply.fn || null }] : [];
+    store.set(KEY, msgs);
+    draft = draftQuestion(ctx, L);
+    const { fresh, reply, ...rest } = ctx;
+    ctx = rest;
+    store.set(CTX_KEY, ctx);
+  }
   let busy = false;
   let photo = null; // data URL foto yang akan dikirim
   const shown = new WeakMap(); // pesan -> foto (hanya di memori, tidak disimpan di HP)
@@ -206,4 +236,9 @@ export async function render(root) {
       fileInput,
       h('div', { class: 'chat-actions' }, photoBtn, reset)));
   list.lastElementChild?.scrollIntoView({ block: 'end' });
+  if (draft) {
+    input.value = draft;
+    input.focus({ preventScroll: true });
+    input.setSelectionRange(draft.length, draft.length);
+  }
 }

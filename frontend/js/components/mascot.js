@@ -81,7 +81,7 @@ function openPop() {
     h('p', { class: 'mascot-say' }, L.mascot_say),
     h('div', { class: 'mascot-actions' },
       action('sparkle', L.chat_title, () => go('/tanya')),
-      q ? action('pencil', L.mascot_this, () => { store.set('tanyaCtx', q); go('/tanya'); }) : null,
+      q ? action('pencil', L.mascot_this, () => { store.set('tanyaCtx', { ...q, fresh: true }); go('/tanya'); }) : null,
       action('formula', 'Kartu Rumus', () => openFormulaSheet(currentPath()))));
   document.body.append(pop);
   // Letakkan gelembung di sisi dalam maskot.

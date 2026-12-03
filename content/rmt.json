@@ -17,6 +17,8 @@
     "chat_hello": "Halo, aku Pip! Boleh tanya apa saja tentang barisan aritmetika ^-^",
     "chat_context": "Soal yang sedang dibahas",
     "chat_from_question": "Lanjut tanya Pip",
+    "chat_draft": "Bantu aku mengerjakan soal ini.",
+    "chat_draft_answer": "Jawabanku {answers}. Bagian mana yang keliru?",
     "group_ai": "Belajar dengan Pip (AI)",
     "group_manual": "Belajar tanpa AI (Pip)",
     "mascot_name": "Pip, asisten belajar",
